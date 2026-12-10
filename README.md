@@ -42,6 +42,7 @@ flowchart TB
         SW4 --- SALG
     end
     R1 ===|"WAN 10.0.0.0/30<br/>S0/0/0 .1 ↔ S0/0/0 .2"| R2
+```
 
 ### 7.2 Utstyr og koblinger
 
