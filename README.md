@@ -625,13 +625,13 @@ Når noe ikke virker, følger jeg fem steg: **symptom → hypotese → test → 
 | Verktøy | Hva det svarer på |
 |---|---|
 | `ipconfig /all` | Har maskinen riktig IP-adresse, maske, gateway og DNS-server? Kom innstillingene fra DHCP? |
-| `ping` | Kommer jeg fram til en adresse, og kommer svaret tilbake? |
-| `tracert` | Hvilken vei går pakkene, altså gjennom hvilke rutere? |
-| `show ip interface brief` | Er portene på ruteren oppe, og har de riktig IP-adresse? |
-| `show ip route` / `show ip route static` | Hvilke nett kjenner ruteren, og hvor sender den pakkene? |
-| `show running-config` | Hva er faktisk konfigurert på ruteren akkurat nå? |
-| `show ip dhcp binding` | Hvilke klienter har fått adresse fra ruteren? |
-| `nslookup` | Blir navnet gjort om til riktig IP-adresse? |
-| Simulation Mode | Hva skjer med en pakke, steg for steg, i hver enhet? |
+| `ping` | Kommer jeg fram til en adresse, og kommer svaret tilbake |
+| `tracert` | Hvilken vei går pakkene, altså gjennom hvilke rutere |
+| `show ip interface brief` | Er portene på ruteren oppe, og har de riktig IP-adresse |
+| `show ip route` / `show ip route static` | Hvilke nett kjenner ruteren, og hvor sender den pakkene |
+| `show running-config` | Hva er faktisk konfigurert på ruteren akkurat nå |
+| `show ip dhcp binding` | Hvilke klienter har fått adresse fra ruteren |
+| `nslookup` | Blir navnet gjort om til riktig IP-adresse |
+| Simulation Mode | Hva skjer med en pakke, steg for steg, i hver enhet |
    
 
