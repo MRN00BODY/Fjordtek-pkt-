@@ -709,3 +709,15 @@ Nettet virker, men det har noen svakheter. Dette ville jeg forbedret, med det vi
 **Flere tjenester**
 - **Internett med NAT**, slik at de private adressene kan nå internett.
 - **Trådløst nett**, e-post og backup på serveren.
+
+**Drift**
+- **Backup av konfigurasjonen** på ruterne.
+- **NTP og Syslog**, så alle enheter har riktig tid og loggene samles på ett sted.
+- **SLA for intranettet:** hvor mye intranettet skal være oppe, og hvor raskt feil skal fikses.
+## Kilder og hjelpemidler
+
+- Google
+- Youtube
+- Cisco Packet Tracer og Cisco IOS-dokumentasjon
+- AI-hjelpemiddel: Claude, forklare kommandoer og feilmeldinger, og hjelpe meg å skrive strukturert i Github ReadMe.
+-  
