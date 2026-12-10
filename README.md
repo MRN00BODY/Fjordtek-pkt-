@@ -689,3 +689,23 @@ Slik henger kjeden **fysisk forbindelse → IP-adresse → gateway/routing → p
 5. **Tjeneste:** DNS på SERVER01 svarer med 192.168.30.10, og HTTP sender intranettsiden. Svarene kommer tilbake fordi serveren har riktig gateway og R1 har en rute til 192.168.40.0/24.
 6. **Test og dokumentasjon:** Jeg testet hvert ledd for seg med `show`-kommandoer, `ping`, `tracert`, `nslookup` og nettleser. Jeg fulgte pakkene i Simulation Mode, og testet til slutt mot kravene i akseptansetesten.
 
+### 11.3 Videre arbeid
+
+Nettet virker, men det har noen svakheter. Dette ville jeg forbedret, med det viktigste først:
+
+**Sikkerhet**
+- **SSH i stedet for Telnet.** Telnet sender passordet i klartekst, mens SSH krypterer hele forbindelsen.
+- **ACL (tilgangslister).** I dag kan alle nå alt. Med ACL kan bare Administrasjon fjernstyre ruterne, og Salg får bare bruke DNS og HTTP mot servernettet.
+- **Port security på switchene.** Hver port låses til en kjent maskin, og ubrukte porter slås av, slik at ingen kan plugge inn sin egen PC.
+
+**Struktur**
+- **VLAN med router-on-a-stick.** Én switch kan deles i flere VLAN i stedet for én switch per avdeling. Da blir det enklere å legge til nye avdelinger.
+- **Sentral DHCP på SERVER01** med DHCP-relay (`ip helper-address`) på ruterne, så alle poolene ligger på ett sted.
+
+**Robusthet**
+- **Ekstra WAN-link og OSPF.** I dag er det bare én link mellom kontorene. Går den ned, er Salg avskåret fra serveren. Med to linker og OSPF finner ruterne en ny vei automatisk, og OSPF lærer rutene selv.
+- **Raskere WAN-link.** 64 kbit/s ga 16–22 ms. En fiberforbindelse ville vært mye raskere.
+
+**Flere tjenester**
+- **Internett med NAT**, slik at de private adressene kan nå internett.
+- **Trådløst nett**, e-post og backup på serveren.
