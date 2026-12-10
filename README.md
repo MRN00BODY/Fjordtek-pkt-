@@ -634,4 +634,8 @@ Når noe ikke virker, følger jeg fem steg: **symptom → hypotese → test → 
 | `nslookup` | Blir navnet gjort om til riktig IP-adresse |
 | Simulation Mode | Hva skjer med en pakke, steg for steg, i hver enhet |
    
+### 9.2 Feil jeg gjorde underveis
 
+| Steg | Symptom | Årsak | Hvordan jeg fant det | Løsning |
+|---|---|---|---|---|
+| 1 | `interface gigabit ethernet0/0` ga «Invalid input» | Navnet på grensesnittet skal skrives i ett ord | Feilmeldingen i CLI | Skrev `int g0/0` |
