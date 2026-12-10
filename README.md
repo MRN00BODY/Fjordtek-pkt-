@@ -485,3 +485,17 @@ Vlan1                  unassigned      YES unset  administratively down down
 
 **Hvorfor Telnet ikke er bra i dag:** Telnet sender alt som vanlig tekst, også passordet. Hvem som helst som fanger trafikken, kan lese det. **SSH** (TCP-port 22) krypterer alt, og det er det man bruker i dag. I et ekte nettverk ville jeg bare tillatt SSH (`transport input ssh`) og latt bare administrasjonsnettet få koble til, med en ACL.
 
+### 7.12 Tester i Packet Tracer
+
+| ID | Hva testes | Kommando / handling | Forventet resultat | Faktisk resultat |
+|---|---|---|---|---|
+| T-P1 | Koblinger og porter | Grønne prikker og meldinger i CLI | Alle brukte porter er oppe | ✅ Alle kablene har grønne prikker. S0/0/0 meldte «changed state to up» da begge ender var slått på. |
+| T-P2 | Hvert LAN mot egen gateway | `ping` til gatewayen fra én maskin i hvert nett | Svar fra .1 i hvert nett | ✅ Disse fikk svar med TTL=255 (se steg 1–4): ADM-PC2 → .10.1, SUP-PC2 → .20.1, SERVER01 → .30.1 og SALG-PC2 → .40.1. |
+| T-P3 | Routing på hovedkontoret | `ping` mellom nettene bak R1 | Svar med TTL=127 (én ruter) | ✅ SUP-PC2 → ADM-PC1: TTL=127. ADM-PC1 → SERVER01: 4/4 med TTL=127. |
+| T-P4 | Rutetabell | `show ip route static` på R2 | Tre S-ruter via 10.0.0.1 | ✅ S 192.168.10.0/24, S 192.168.20.0/24 og S 192.168.30.0/24 via 10.0.0.1 |
+| T-P5 | Routing mellom kontorene | `ping 192.168.40.11` fra ADM-PC1 | Svar med TTL=126 (to rutere) | ✅ 4/4 med TTL=126, 16–22 ms |
+| T-P6 | Nettverksvei | `tracert 192.168.40.11` fra ADM-PC1 | 3 hopp: 192.168.10.1 → 10.0.0.2 → SALG-PC1 | ✅ 3 hopp: 192.168.10.1 → 10.0.0.2 → 192.168.40.11 |
+| T-P7 | DHCP | IP Configuration på PC-ene | Adresse i riktig nett, riktig gateway og DNS-server 192.168.30.10 | ✅ Alle seks PC-ene fikk .11 og .12 i sitt nett, med riktig gateway (se [7.3](#73-adresseplan)). |
+| T-P8 | DNS og HTTP med navn | `nslookup` og `ping` med navn, og nettleser med `http://intranett.fjordtek.local` | Navnet gir 192.168.30.10, og intranettsiden vises | ✅ Fra ADM-PC1: `nslookup` ga 192.168.30.10, og ping med navn ga 4/4 (TTL=127). Nettleseren viste «FjordTek Intranett» på ADM-PC1 og SALG-PC1. |
+| T-P9 | Telnet | `telnet 192.168.10.1` fra ADM-PC1 | Passord spørres, og jeg kommer inn på R1 | ✅ Kom inn med vty-passordet (`R1>`) og enable-passordet (`R1#`). `show ip interface brief` virket over Telnet (se [7.11](#711-telnet-på-r1-fjernadministrasjon-som-labøvelse)). |
+
