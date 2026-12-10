@@ -659,3 +659,7 @@ Når noe ikke virker, følger jeg fem steg: **symptom → hypotese → test → 
 | AT8 | K6 – DHCP | IP-innstillingene på PC-ene i hvert klientnett | Adresse fra .11 og oppover, riktig gateway og DNS-server 192.168.30.10 | Administrasjon fikk .10.11 og .10.12, Support fikk .20.11 og .20.12, og Salg fikk .40.11 og .40.12, alle med riktig gateway. DNS-serveren fra DHCP ble brukt av `nslookup` og nettleseren. | ✅ Bestått |
 | AT9 | K6 – DNS | `nslookup intranett.fjordtek.local` fra ADM-PC1 | Svar: 192.168.30.10 | Svar 192.168.30.10 (det første forsøket fikk timeout, det andre virket). `ping intranett.fjordtek.local` ga 4/4. | ✅ Bestått |
 | AT10 | K6 – HTTP | Nettleser: `http://intranett.fjordtek.local` fra Administrasjon og Salg | Intranettsiden vises | «FjordTek Intranett» kom opp på ADM-PC1 og på SALG-PC1 | ✅ Bestått |
+
+### 10.1 Samlet vurdering
+
+
