@@ -644,4 +644,5 @@ Når noe ikke virker, følger jeg fem steg: **symptom → hypotese → test → 
 | 4 | Feil linje på R2: `ip dhcp excluded-address 192.168.40.1 255.255.255.0` | Jeg skrev nettmasken i stedet for siste adresse. Kommandoen tar første og siste adresse. | `show running-config` | `no` foran den feile linjen, og så `ip dhcp excluded-address 192.168.40.1 192.168.40.10` |
 | 4 | Poolen het `salg` med små bokstaver | Jeg ville at navnet skulle være likt i hele dokumentasjonen | `show running-config` | Slettet poolen med `no ip dhcp pool salg` og laget den på nytt som SALG |
 | 5 | R2 manglet ruten til Support (192.168.20.0) | Jeg skrev ruten til 192.168.10.0 to ganger | Gikk gjennom kommandoene i CLI | La til `ip route 192.168.20.0 255.255.255.0 10.0.0.1` og sjekket med `show ip route static`. Da viste den tre S-ruter. |
-
+| 6 | DNS-posten lå inne, men DNS Service sto på **Off** | Tjenesten var ikke slått på | Sjekket Services → DNS på SERVER01 | Satte DNS Service på On |
+| 6 | Det første `nslookup`-forsøket fra ADM-PC1 fikk timeout | Trolig at DNS ikke var helt klar første gang, eller ARP (jeg vet ikke sikkert) | Feilmeldingen i ledeteksten | Det andre forsøket svarte 192.168.30.10, og `ping` med navn virket |
