@@ -688,3 +688,4 @@ Slik henger kjeden **fysisk forbindelse → IP-adresse → gateway/routing → p
 4. **Port:** DNS-spørsmålet går til UDP-port 53, og nettsiden hentes fra TCP-port 80.
 5. **Tjeneste:** DNS på SERVER01 svarer med 192.168.30.10, og HTTP sender intranettsiden. Svarene kommer tilbake fordi serveren har riktig gateway og R1 har en rute til 192.168.40.0/24.
 6. **Test og dokumentasjon:** Jeg testet hvert ledd for seg med `show`-kommandoer, `ping`, `tracert`, `nslookup` og nettleser. Jeg fulgte pakkene i Simulation Mode, og testet til slutt mot kravene i akseptansetesten.
+
