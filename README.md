@@ -646,3 +646,16 @@ Når noe ikke virker, følger jeg fem steg: **symptom → hypotese → test → 
 | 5 | R2 manglet ruten til Support (192.168.20.0) | Jeg skrev ruten til 192.168.10.0 to ganger | Gikk gjennom kommandoene i CLI | La til `ip route 192.168.20.0 255.255.255.0 10.0.0.1` og sjekket med `show ip route static`. Da viste den tre S-ruter. |
 | 6 | DNS-posten lå inne, men DNS Service sto på **Off** | Tjenesten var ikke slått på | Sjekket Services → DNS på SERVER01 | Satte DNS Service på On |
 | 6 | Det første `nslookup`-forsøket fra ADM-PC1 fikk timeout | Trolig at DNS ikke var helt klar første gang, eller ARP (jeg vet ikke sikkert) | Feilmeldingen i ledeteksten | Det andre forsøket svarte 192.168.30.10, og `ping` med navn virket |
+
+**Det jeg lærte av feilene:** De fleste feilene var små skrivefeil eller at jeg sto i feil modus. Det lønte seg å lese prompten og feilmeldingen, og å bruke `show running-config` og `show ip route` i stedet for å gjette. Fordi jeg testet etter hvert steg, visste jeg alltid omtrent hvor feilen var.
+
+## 10. Akseptansetest
+
+| AT | Krav | Test | Forventet resultat | Faktisk resultat | Status |
+|---|---|---|---|---|---|
+| AT5 | K5 | Statiske ruter på R1 og R2 | R1: rute til 192.168.40.0/24 via 10.0.0.2. R2: ruter til 192.168.10.0, .20.0 og .30.0 via 10.0.0.1. | R1: `ip route 192.168.40.0 255.255.255.0 10.0.0.2` er lagt inn og lagret. R2: `show ip route static` viste tre S-ruter via 10.0.0.1. | ✅ Bestått |
+| AT6 | K5 | `ping` fra ADM-PC1 til SALG-PC1, og mellom nettene på hovedkontoret | Svar fra alle nettene | ADM-PC1 → SALG-PC1: 4/4 med TTL=126. SUP-PC2 → ADM-PC1: TTL=127. ADM-PC1 → SERVER01: 4/4 med TTL=127. | ✅ Bestått |
+| AT7 | K5 | `tracert` fra ADM-PC1 til SALG-PC1 | 3 hopp: 192.168.10.1 → 10.0.0.2 → SALG-PC1 | 3 hopp: 192.168.10.1 → 10.0.0.2 → 192.168.40.11 | ✅ Bestått |
+| AT8 | K6 – DHCP | IP-innstillingene på PC-ene i hvert klientnett | Adresse fra .11 og oppover, riktig gateway og DNS-server 192.168.30.10 | Administrasjon fikk .10.11 og .10.12, Support fikk .20.11 og .20.12, og Salg fikk .40.11 og .40.12, alle med riktig gateway. DNS-serveren fra DHCP ble brukt av `nslookup` og nettleseren. | ✅ Bestått |
+| AT9 | K6 – DNS | `nslookup intranett.fjordtek.local` fra ADM-PC1 | Svar: 192.168.30.10 | Svar 192.168.30.10 (det første forsøket fikk timeout, det andre virket). `ping intranett.fjordtek.local` ga 4/4. | ✅ Bestått |
+| AT10 | K6 – HTTP | Nettleser: `http://intranett.fjordtek.local` fra Administrasjon og Salg | Intranettsiden vises | «FjordTek Intranett» kom opp på ADM-PC1 og på SALG-PC1 | ✅ Bestått |
