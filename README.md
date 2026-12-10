@@ -664,3 +664,4 @@ Når noe ikke virker, følger jeg fem steg: **symptom → hypotese → test → 
 
 Seks av seks akseptansetester er bestått (AT5–AT10). Alle fire nettene når hverandre over WAN-linken, klientene får riktig adresse og gateway fra DHCP, og intranettet åpnes med navn fra både Administrasjon og Salg.
 
+Det som ikke gikk helt som forventet, var at den første pakken i noen ping-tester forsvant mens ARP ble løst, og at det første `nslookup`-forsøket fikk timeout. Begge deler var borte da jeg prøvde igjen.
