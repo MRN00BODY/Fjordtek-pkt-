@@ -497,5 +497,116 @@ Vlan1                  unassigned      YES unset  administratively down down
 | T-P6 | Nettverksvei | `tracert 192.168.40.11` fra ADM-PC1 | 3 hopp: 192.168.10.1 → 10.0.0.2 → SALG-PC1 | ✅ 3 hopp: 192.168.10.1 → 10.0.0.2 → 192.168.40.11 |
 | T-P7 | DHCP | IP Configuration på PC-ene | Adresse i riktig nett, riktig gateway og DNS-server 192.168.30.10 | ✅ Alle seks PC-ene fikk .11 og .12 i sitt nett, med riktig gateway (se [7.3](#73-adresseplan)). |
 | T-P8 | DNS og HTTP med navn | `nslookup` og `ping` med navn, og nettleser med `http://intranett.fjordtek.local` | Navnet gir 192.168.30.10, og intranettsiden vises | ✅ Fra ADM-PC1: `nslookup` ga 192.168.30.10, og ping med navn ga 4/4 (TTL=127). Nettleseren viste «FjordTek Intranett» på ADM-PC1 og SALG-PC1. |
-| T-P9 | Telnet | `telnet 192.168.10.1` fra ADM-PC1 | Passord spørres, og jeg kommer inn på R1 | ✅ Kom inn med vty-passordet (`R1>`) og enable-passordet (`R1#`). `show ip interface brief` virket over Telnet (se [7.11](#711-telnet-på-r1-fjernadministrasjon-som-labøvelse)). |
+| T-P9 | Telnet | `telnet 192.168.10.1` fra ADM-PC1 | Passord spørres, og jeg kommer inn på R1 | ✅ Kom inn med vty-passordet (`R1>`) og enable-passordet (`R1#`). `show ip interface brief` virket over Telnet (se [7.11](#711-telnet-på-r1-fjernadministrasjon-som-labøvelse)). 
+
+**Hvorfor feiler ofte den første pingen?** Før en PC kan sende en pakke, må den vite MAC-adressen til den neste den skal sende til. Den finner MAC-adressen med ARP. Når pakken skal gjennom flere rutere, må kanskje hver av dem spørre med ARP først. Mens det skjer, kan den første pakken få timeout. Neste ping virker, fordi MAC-adressene da allerede ligger i ARP-tabellene.
+
+**Hva TTL forteller:** En Windows-PC starter på TTL=128, og hver ruter trekker fra 1. Svar med TTL=128 kommer fra samme LAN, 127 fra ett ruterhopp unna og 126 fra to ruterhopp unna. En Cisco-ruter starter på 255.
+
+**Hvordan `tracert` virker:** `tracert` sender pakker der TTL øker med 1 for hver runde. Hver ruter trekker 1 fra TTL, og når TTL blir 0, sender ruteren en melding («Time Exceeded») tilbake. Slik kommer hver ruter på veien fram i listen.
+- R1 svarer med gateway-adressen 192.168.10.1.
+- R2 svarer med adressen på WAN-porten der pakken kom inn (10.0.0.2).
+- Switchene vises ikke, fordi de jobber på lag 2 og ikke endrer TTL.
+
+  ## 8. Simulation Mode
+
+Da alt virket i Realtime Mode, brukte jeg Simulation Mode til tre tester. I Simulation Mode går pakkene ett steg om gangen, og jeg kan klikke på en hendelse i Event List og se hva som skjer på hvert OSI-lag (*OSI Model* og *PDU Details*).
+
+Slik gjorde jeg det:
+1. Trykket **Simulation** nederst til høyre.
+2. Satte **Edit Filters** til bare protokollene testen handlet om.
+3. Lagde trafikken med **Add Simple PDU** (ping) eller nettleseren.
+4. Gikk gjennom pakkene med ⏭ eller Play.
+
+> **Merk om adressene:** Etter at jeg åpnet filen på nytt, fikk ADM-PC1 og ADM-PC2 motsatte adresser fra DHCP: ADM-PC1 har nå **192.168.10.12** og ADM-PC2 **192.168.10.11**. Det så jeg med `ipconfig`. Adressene i 7.3 er oppdatert, men testene i 7.5 ble gjort før byttet. Med DHCP kan klientene få en ny adresse, og det er grunnen til at servere og gatewayer har fast adresse.
+
+**MAC-adressene som dukker opp i testene:**
+
+| Enhet | MAC-adresse |
+|---|---|
+| ADM-PC1 | 00D0.BA9A.897D |
+| ADM-PC2 | 0000.0CB7.429A |
+| R1 G0/0 | 000C.85E1.6B01 |
+| R1 G0/2 | 000C.85E1.6B03 |
+| R2 G0/0 | 0001.42DE.3D01 |
+| SALG-PC1 | 0004.9AD7.7E25 |
+| SERVER01 | 00D0.BCA4.AB9A |
+
+### S1 – To klienter i samme LAN (ARP og ICMP)
+
+- **Mål:** Se hvordan en PC finner MAC-adressen til en annen PC i samme nett før den kan pinge.
+- **Slik gjorde jeg det:**
+  1. Tømte ARP-tabellen på ADM-PC1 med `arp -d`. `arp -a` svarte «No ARP Entries Found».
+  2. Satte filteret til ARP og ICMP.
+  3. Sendte en ping med Add Simple PDU fra ADM-PC1 til ADM-PC2.
+- **Det jeg forventet:**
+  - ADM-PC1 sender et ARP-spørsmål til alle.
+  - Switchen sender det ut på alle portene.
+  - Bare ADM-PC2 svarer.
+  - Etterpå går pingen (ICMP) direkte mellom PC-ene uten R1.
+- **Det jeg så:**
+  1. Det lå to pakker klare hos ADM-PC1: ICMP og ARP. ICMP måtte vente på ARP.
+  2. **ARP Request:** Rammen gikk fra `00D0.BA9A.897D` (ADM-PC1) til **`FFFF.FFFF.FFFF`** (alle), med teksten «ARP Packet Src. IP: 192.168.10.12, Dest. IP: 192.168.10.11». ADM-PC1 spurte altså: «Hvem har 192.168.10.11?»
+  3. SW1-ADM sendte ARP-spørsmålet **både til ADM-PC2 og til R1** (to hendelser på samme tid, 0.002).
+  4. **R1 kastet spørsmålet.** Packet Tracer forklarte det slik: «The ARP request's target IP address does not match the receiving port's IP address» og «The ARP process drops the frame».
+  5. **ARP Reply:** ADM-PC2 svarte direkte til ADM-PC1, fra `0000.0CB7.429A` til `00D0.BA9A.897D`, med «Src. IP: 192.168.10.11, Dest. IP: 192.168.10.12».
+  6. Så gikk ICMP **Echo Request (type 8)** til ADM-PC2 og **Echo Reply (type 0)** tilbake. Svaret kom fram med TTL 128, og R1 var ikke med.
+  7. Etterpå viste `arp -a` på ADM-PC1: `192.168.10.11  0000.0cb7.429a  dynamic`.
+
+**Konklusjon:** I samme LAN brukes MAC-adresser og switchen. ARP-spørsmålet går til alle (kringkasting), også til R1, men bare den som har IP-adressen svarer. Svaret går bare til den som spurte. PC-en husker svaret i ARP-tabellen, så neste ping trenger ikke ARP. Gatewayen brukes ikke når målet er i samme nett.
+
+### S2 – Fra Administrasjon til Salg gjennom begge ruterne
+
+- **Mål:** Følge en pakke gjennom R1 og R2 og se hvordan routing virker i praksis.
+- **Slik gjorde jeg det:**
+  1. Satte filteret til ARP og ICMP.
+  2. Sendte en ping med Add Simple PDU fra ADM-PC1 til SALG-PC1.
+  3. Åpnet pakken hos R1 og hos SALG-PC1.
+  4. Sendte en ping til, for å se hele turen når ARP var ferdig.
+- **Det jeg forventet:**
+  - ADM-PC1 ser at målet er i et annet nett og spør med ARP etter gatewayen, ikke etter SALG-PC1.
+  - R1 finner 192.168.40.0/24 i rutetabellen og sender pakken ut på S0/0/0 til R2.
+  - R2 leverer pakken til SALG-PC1.
+  - IP-adressene er de samme hele veien, men rammen byttes på hver strekning, og TTL går ned med 1 i hver ruter.
+- **Det jeg så, første ping:**
+  1. ADM-PC1 sendte **ARP for 192.168.10.1 (gatewayen)**, ikke for SALG-PC1. SW1-ADM sendte det ut på Fa0/2 og Gig0/1, og R1 svarte.
+  2. **Hos R1** kom ICMP-pakken inn på **GigabitEthernet0/0** som en Ethernet-ramme (`00D0.BA9A.897D >> 000C.85E1.6B01`), fra 192.168.10.12 til 192.168.40.11.
+     - Packet Tracer skrev: «The device looks up the destination IP address in the routing table».
+     - Pakken gikk ut på **Serial0/0/0** som en **HDLC-ramme**, med samme IP-adresser og **TTL 254** (255 − 1).
+  3. **Hos R2:** R2 visste ikke MAC-adressen til SALG-PC1, så den sendte et ARP-spørsmål i Salg-nettet. SW4-SALG sendte det til både SALG-PC1 og SALG-PC2, og SALG-PC1 svarte.
+  4. Den første pingen kom ikke lenger enn til R2 mens ARP pågikk. Det er derfor den første pingen mellom nett ofte får «Request timed out».
+- **Det jeg så, andre ping:**
+  1. Nå var alle MAC-adressene lært. Pakken gikk **ADM-PC1 → SW1-ADM → R1 → R2 → SW4-SALG → SALG-PC1** og samme vei tilbake (tid 15.045–15.055), uten ARP.
+  2. **Hos SALG-PC1** kom ICMP **type 8** inn fra 192.168.10.12 med **TTL 253** (255 − 2 rutere). Rammen kom fra R2 sin G0/0 (`0001.42DE.3D01 >> 0004.9AD7.7E25`). SALG-PC1 sendte **type 0** (Echo Reply) tilbake.
+
+  **Konklusjon:**
+- IP-adressene sier hvem som skal ha pakken hele veien. MAC-adresser og rammetype gjelder bare én strekning om gangen: Ethernet i LAN-ene og HDLC på seriekabelen.
+- Hver ruter ser i rutetabellen, trekker 1 fra TTL og lager en ny ramme.
+- En PC trenger bare MAC-adressen til gatewayen for å nå et annet nett.
+- Svaret kom tilbake fordi R2 har en statisk rute til 192.168.10.0/24.
+
+  ### S3 – Intranettsiden med DNS-navn (DNS og HTTP)
+
+- **Mål:** Se at det å åpne én nettside faktisk bruker flere tjenester og porter.
+- **Slik gjorde jeg det:**
+  1. Satte filteret til DNS, TCP og HTTP.
+  2. Skrev `http://intranett.fjordtek.local` i nettleseren på SALG-PC1 og trykket Go.
+- **Det jeg forventet:**
+  1. Et DNS-spørsmål går til 192.168.30.10 på UDP-port 53.
+  2. Et DNS-svar kommer tilbake.
+  3. Et TCP-håndtrykk går mot port 80.
+  4. En HTTP-forespørsel går til serveren, og et HTTP-svar med nettsiden kommer tilbake.
+- **Det jeg så:**
+  1. **Det første DNS-spørsmålet** gikk SALG-PC1 → SW4-SALG → R2 → R1 og stoppet der. Trolig måtte R1 først finne MAC-adressen til SERVER01 med ARP, men ARP var filtrert bort i denne testen, så det så jeg ikke. Etter ca. 15 sekunder sendte SALG-PC1 et **nytt DNS-spørsmål**, og det kom fram.
+  2. **DNS hos SERVER01:** Lag 7 DNS, **UDP fra port 1025 til port 53**, fra 192.168.40.11 til 192.168.30.10. Svaret gikk fra **port 53** tilbake til port 1025.
+  3. **TCP hos SERVER01:** Pakken kom inn med **TCP fra port 1025 til port 80**. Svaret ut hadde **kildeport 80, målport 1025, flaggene SYN+ACK** (0b00010010), Sequence 0 og Acknowledgement 1. Det er andre del av treveis-håndtrykket.
+  4. **HTTP hos SERVER01:** Lag 7 HTTP kom inn på **TCP-port 80**, og HTTP-svaret med nettsiden gikk ut fra port 80 til port 1025.
+  5. Nettleseren på SALG-PC1 viste siden **«FjordTek Intranett»**.
+
+**Konklusjon:** Når man åpner én nettside, skjer det tre ting etter hverandre:
+1. DNS (UDP 53) finner IP-adressen.
+2. Et TCP-håndtrykk mot port 80 setter opp forbindelsen.
+3. HTTP henter selve siden.
+
+   
 
