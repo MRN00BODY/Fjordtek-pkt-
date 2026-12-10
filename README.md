@@ -665,3 +665,26 @@ Når noe ikke virker, følger jeg fem steg: **symptom → hypotese → test → 
 Seks av seks akseptansetester er bestått (AT5–AT10). Alle fire nettene når hverandre over WAN-linken, klientene får riktig adresse og gateway fra DHCP, og intranettet åpnes med navn fra både Administrasjon og Salg.
 
 Det som ikke gikk helt som forventet, var at den første pakken i noen ping-tester forsvant mens ARP ble løst, og at det første `nslookup`-forsøket fikk timeout. Begge deler var borte da jeg prøvde igjen.
+
+## 11. Oppsummering
+
+### 11.1 Hva jeg har gjort
+
+Jeg bygde FjordTek sitt nettverk i Packet Tracer med to rutere:
+- **R1** har tre avdelinger på hovedkontoret.
+- **R2** er salgskontoret.
+
+Hver avdeling har sitt eget nett, og PC-ene får IP automatisk med DHCP. Serveren har fast IP. Jeg koblet kontorene sammen med en seriell WAN-link og statiske ruter, og satte opp DNS og en intranettside på serveren. Testene med ping, tracert, nslookup og nettleser viser at alle avdelingene når hverandre og intranettet. Til slutt satte jeg opp Telnet på R1 og styrte ruteren fra ADM-PC1 over nettverket, og jeg fulgte pakkene steg for steg i Simulation Mode (ARP, routing gjennom R1 og R2, DNS, TCP og HTTP).
+
+Jeg bygde nettet i seks steg (se [7.4](#74-byggerekkefølge) og [7.5](#75-slik-bygde-jeg-nettet-steg-16)) og testet etter hvert steg før jeg gikk videre. Jeg skrev alle kommandoene selv.
+
+### 11.2 Hvordan delene henger sammen
+
+Slik henger kjeden **fysisk forbindelse → IP-adresse → gateway/routing → port → tjeneste → test → dokumentasjon** sammen, sett fra SALG-PC1:
+
+1. **Fysisk forbindelse:** Kabelen til SW4-SALG gir link. Switchen lærer MAC-adressen til PC-en og vet hvilken port den sitter på.
+2. **IP-adresse:** PC-en roper ut en DHCP Discover til alle. R2 svarer fra poolen SALG og gir PC-en en adresse i 192.168.40.0/24, maske, gateway 192.168.40.1 og DNS-server 192.168.30.10.
+3. **Gateway og routing:** Masken viser at 192.168.30.10 er i et annet nett. PC-en sender derfor pakken til gatewayen R2. R2 har en statisk rute til 192.168.30.0/24 via 10.0.0.1 og sender pakken over WAN-linken til R1, som har servernettet koblet direkte til seg.
+4. **Port:** DNS-spørsmålet går til UDP-port 53, og nettsiden hentes fra TCP-port 80.
+5. **Tjeneste:** DNS på SERVER01 svarer med 192.168.30.10, og HTTP sender intranettsiden. Svarene kommer tilbake fordi serveren har riktig gateway og R1 har en rute til 192.168.40.0/24.
+6. **Test og dokumentasjon:** Jeg testet hvert ledd for seg med `show`-kommandoer, `ping`, `tracert`, `nslookup` og nettleser. Jeg fulgte pakkene i Simulation Mode, og testet til slutt mot kravene i akseptansetesten.
