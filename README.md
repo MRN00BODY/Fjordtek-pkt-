@@ -608,5 +608,30 @@ Slik gjorde jeg det:
 2. Et TCP-håndtrykk mot port 80 setter opp forbindelsen.
 3. HTTP henter selve siden.
 
+## 9. Feilsøking
+
+### 9.1 Metode og verktøy
+
+Når noe ikke virker, følger jeg fem steg: **symptom → hypotese → test → funn → løsning**. Jeg tester nedenfra og opp og endrer bare én ting om gangen. Hvis en test feiler, vet jeg at alt under den virker, og da blir det lettere å finne feilen.
+
+| Ledd i kjeden | Typiske tester |
+|---|---|
+| Fysisk forbindelse | Grønne prikker på kablene, `show ip interface brief` |
+| IP-adresse og maske | `ipconfig /all`: Riktig nett og maske? En adresse som begynner på 169.254 betyr at DHCP ikke svarte. |
+| Gateway og routing | `ping` til gatewayen, `tracert`, `show ip route` |
+| Tjeneste | Test tjenesten med IP-adresse, og sjekk at tjenesten er slått på |
+| Navn (DNS) | `nslookup`, test med navn |
+
+| Verktøy | Hva det svarer på |
+|---|---|
+| `ipconfig /all` | Har maskinen riktig IP-adresse, maske, gateway og DNS-server? Kom innstillingene fra DHCP? |
+| `ping` | Kommer jeg fram til en adresse, og kommer svaret tilbake? |
+| `tracert` | Hvilken vei går pakkene, altså gjennom hvilke rutere? |
+| `show ip interface brief` | Er portene på ruteren oppe, og har de riktig IP-adresse? |
+| `show ip route` / `show ip route static` | Hvilke nett kjenner ruteren, og hvor sender den pakkene? |
+| `show running-config` | Hva er faktisk konfigurert på ruteren akkurat nå? |
+| `show ip dhcp binding` | Hvilke klienter har fått adresse fra ruteren? |
+| `nslookup` | Blir navnet gjort om til riktig IP-adresse? |
+| Simulation Mode | Hva skjer med en pakke, steg for steg, i hver enhet? |
    
 
