@@ -639,3 +639,9 @@ Når noe ikke virker, følger jeg fem steg: **symptom → hypotese → test → 
 | Steg | Symptom | Årsak | Hvordan jeg fant det | Løsning |
 |---|---|---|---|---|
 | 1 | `interface gigabit ethernet0/0` ga «Invalid input» | Navnet på grensesnittet skal skrives i ett ord | Feilmeldingen i CLI | Skrev `int g0/0` |
+| 1 | Poolen het ADMINISTRATJON, og `excluded-address` manglet | Skrivefeil, og jeg hoppet over én linje | `show running-config` | `no ip dhcp pool ADMINISTRATJON`, laget poolen ADMINISTRASJON på nytt og la til `ip dhcp excluded-address 192.168.10.1 192.168.10.10` |
+| 3 | Jeg trodde jeg testet serveren, men pinget 192.168.30.1 | .1 er gatewayen (R1), ikke serveren | Svaret hadde TTL=255, altså en ruter | Pinget `192.168.30.10` og fikk 4/4 med TTL=127 |
+| 4 | Feil linje på R2: `ip dhcp excluded-address 192.168.40.1 255.255.255.0` | Jeg skrev nettmasken i stedet for siste adresse. Kommandoen tar første og siste adresse. | `show running-config` | `no` foran den feile linjen, og så `ip dhcp excluded-address 192.168.40.1 192.168.40.10` |
+| 4 | Poolen het `salg` med små bokstaver | Jeg ville at navnet skulle være likt i hele dokumentasjonen | `show running-config` | Slettet poolen med `no ip dhcp pool salg` og laget den på nytt som SALG |
+| 5 | R2 manglet ruten til Support (192.168.20.0) | Jeg skrev ruten til 192.168.10.0 to ganger | Gikk gjennom kommandoene i CLI | La til `ip route 192.168.20.0 255.255.255.0 10.0.0.1` og sjekket med `show ip route static`. Da viste den tre S-ruter. |
+
