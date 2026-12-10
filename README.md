@@ -662,4 +662,5 @@ Når noe ikke virker, følger jeg fem steg: **symptom → hypotese → test → 
 
 ### 10.1 Samlet vurdering
 
+Seks av seks akseptansetester er bestått (AT5–AT10). Alle fire nettene når hverandre over WAN-linken, klientene får riktig adresse og gateway fra DHCP, og intranettet åpnes med navn fra både Administrasjon og Salg.
 
